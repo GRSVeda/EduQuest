@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduQuest - Adventure Awaits!</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab, #ffbd39);
+            background-size: 400% 400%;
+            animation: gradientWave 15s ease infinite;
+            min-height: 100vh;
+            display: flex;
+            overflow-x: hidden;
+        }
+
+        @keyframes gradientWave {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Floating Particles */
+        .particles {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .particle {
+            position: absolute;
+            font-size: 25px;
+            animation: float-particle 15s infinite ease-in-out;
+            opacity: 0.6;
+        }
+
+        @keyframes float-particle {
+            0%, 100% { transform: translateY(0) rotate(0deg); opacity: 0.6; }
+            50% { transform: translateY(-50px) rotate(180deg); opacity: 1; }
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 95px;
+            background: linear-gradient(180deg, #ff6b9d 0%, #c06fbb 50%, #6b8cff 100%);
+            box-shadow: 8px 0 40px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 25px 0;
+            gap: 12px;
+            z-index: 100;
+            position: relative;
+        }
+
+        .sidebar::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(180deg, rgba(255,255,255,0.1) 0%, transparent 100%);
+            pointer-events: none;
+        }
+
+        .logo {
+            font-size: 50px;
+            margin-bottom: 35px;
+            cursor: pointer;
+            transition: all 0.4s;
+            filter: drop-shadow(0 5px 15px rgba(0,0,0,0.3));
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-15px) scale(1.1); }
+        }
+
+        .logo:hover {
+            transform: rotate(360deg) scale(1.3);
+        }
+
+        .sidebar-btn {
+            width: 65px;
+            height: 65px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            cursor: pointer;
+            transition: all 0.4s;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .sidebar-btn:hover {
+            background: rgba(255, 255, 255, 0.4);
+            transform: scale(1.2) rotate(15deg);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .sidebar-btn.active {
+            background: white;
+            transform: scale(1.15);
+            box-shadow: 0 10px 40px rgba(255, 255, 255, 0.5);
+            animation: wiggle 0.6s infinite;
+        }
+
+        @keyframes wiggle {
+            0%, 100% { transform: scale(1.15) rotate(-3deg); }
+            50% { transform: scale(1.15) rotate(3deg); }
+        }
+
+        /* Main Content */
+        .main-area {
+            flex: 1;
+            padding: 35px;
+            overflow-y: auto;
+            position: relative;
+            z-index: 10;
+        }
+
+        .container {
+            max-width: 1350px;
+            margin: 0 auto;
+        }
+
+        /* Welcome Header */
+        .welcome-header {
+            background: linear-gradient(135deg, #fff 0%, #ffeaa7 100%);
+            border-radius: 30px;
+            padding: 45px;
+            margin-bottom: 35px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            animation: slideInDown 0.8s ease;
+            border: 5px solid white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .welcome-header::before {
+            content: '✨';
+            position: absolute;
+            font-size: 120px;
+            right: -30px;
+            bottom: -30px;
+            opacity: 0.15;
+            animation: spin 10s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes slideInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-80px) scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .welcome-text h1 {
+            font-size: 48px;
+            background: linear-gradient(135deg, #ee7752, #e73c7e, #23a6d5);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 12px;
+            animation: textShine 3s infinite;
+        }
+
+        @keyframes textShine {
+            0%, 100% { filter: brightness(1); }
+            50% { filter: brightness(1.3); }
+        }
+
+        .welcome-text p {
+            font-size: 20px;
+            color: #e73c7e;
+            font-weight: 600;
+        }
+
+        .stats-container {
+            display: flex;
+            gap: 25px;
+        }
+
+        .stat-item {
+            background: linear-gradient(135deg, #ff6b9d, #c06fbb);
+            padding: 25px 35px;
+            border-radius: 22px;
+            text-align: center;
+            color: white;
+            transition: all 0.4s;
+            cursor: pointer;
+            border: 4px solid white;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            position: relative;
+        }
+
+        .stat-item::after {
+            content: '⭐';
+            position: absolute;
+            top: -15px;
+            right: -15px;
+            font-size: 30px;
+            animation: rotate 3s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .stat-item:hover {
+            transform: translateY(-12px) scale(1.08);
+            box-shadow: 0 20px 50px rgba(255, 107, 157, 0.5);
+        }
+
+        .stat-item .value {
+            font-size: 42px;
+            font-weight: bold;
+            display: block;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.2);
+        }
+
+        .stat-item .name {
+            font-size: 14px;
+            opacity: 0.95;
+            margin-top: 6px;
+            font-weight: 600;
+        }
+
+        /* Section Title */
+        .section-title {
+            font-size: 36px;
+            color: white;
+            margin: 40px 0 25px 0;
+            font-weight: 700;
+            text-shadow: 3px 3px 10px rgba(0,0,0,0.3);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+        }
+
+        /* Quest Cards */
+        .quest-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 28px;
+            margin-bottom: 40px;
+        }
+
+        .quest-card {
+            background: white;
+            border-radius: 28px;
+            padding: 35px;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.2);
+            cursor: pointer;
+            transition: all 0.5s;
+            position: relative;
+            border: 5px solid transparent;
+            overflow: hidden;
+        }
+
+        .quest-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.3), transparent);
+            transform: rotate(45deg);
+            transition: all 0.6s;
+        }
+
+        .quest-card:hover::before {
+            left: 100%;
+        }
+
+        .quest-card:hover {
+            transform: translateY(-18px) scale(1.03);
+            box-shadow: 0 25px 70px rgba(0,0,0,0.3);
+        }
+
+        .quest-card:nth-child(1) {
+            border-color: #ff6b9d;
+            background: linear-gradient(135deg, #fff 0%, #ffe5ec 100%);
+        }
+
+        .quest-card:nth-child(2) {
+            border-color: #23a6d5;
+            background: linear-gradient(135deg, #fff 0%, #e0f7ff 100%);
+        }
+
+        .quest-card:nth-child(3) {
+            border-color: #ffbd39;
+            background: linear-gradient(135deg, #fff 0%, #fff4e0 100%);
+        }
+
+        .quest-icon {
+            font-size: 65px;
+            margin-bottom: 20px;
+            display: block;
+            animation: bounce-icon 3s infinite;
+        }
+
+        @keyframes bounce-icon {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-12px) rotate(5deg); }
+        }
+
+        .quest-name {
+            font-size: 26px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 14px;
+        }
+
+        .quest-description {
+            font-size: 15px;
+            color: #666;
+            line-height: 1.7;
+            margin-bottom: 20px;
+        }
+
+        .quest-info {
+            display: flex;
+            gap: 18px;
+            font-size: 14px;
+            color: #888;
+            margin-bottom: 22px;
+            font-weight: 600;
+        }
+
+        .action-button {
+            width: 100%;
+            background: linear-gradient(135deg, #ee7752, #e73c7e);
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 18px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.4s;
+            box-shadow: 0 8px 25px rgba(231, 60, 126, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .action-button:hover {
+            transform: scale(1.06);
+            box-shadow: 0 12px 35px rgba(231, 60, 126, 0.6);
+            background: linear-gradient(135deg, #e73c7e, #ee7752);
+        }
+
+        .urgent-badge {
+            position: absolute;
+            top: 22px;
+            right: 22px;
+            background: linear-gradient(135deg, #ff6b6b, #ff4757);
+            color: white;
+            padding: 8px 18px;
+            border-radius: 25px;
+            font-size: 12px;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(255, 71, 87, 0.4);
+            animation: pulse-badge 1.5s infinite;
+        }
+
+        @keyframes pulse-badge {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        /* Progress Box */
+        .progress-container {
+            background: linear-gradient(135deg, #fff 0%, #e8f5ff 100%);
+            border-radius: 28px;
+            padding: 42px;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.2);
+            margin-bottom: 40px;
+            border: 5px solid white;
+        }
+
+        .progress-title {
+            font-size: 30px;
+            color: #333;
+            margin-bottom: 32px;
+            font-weight: 700;
+        }
+
+        .progress-row {
+            margin-bottom: 28px;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .subject-label {
+            font-size: 19px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .percentage {
+            font-size: 19px;
+            font-weight: 700;
+            color: #e73c7e;
+        }
+
+        .progress-bar-bg {
+            height: 18px;
+            background: #e0e0e0;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: inset 0 3px 8px rgba(0,0,0,0.1);
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff6b9d, #c06fbb, #6b8cff, #23a6d5);
+            background-size: 200% 100%;
+            animation: shimmer 3s infinite;
+            border-radius: 15px;
+            transition: width 2s ease;
+            box-shadow: 0 0 20px rgba(107, 140, 255, 0.6);
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 200% 50%; }
+        }
+
+        /* Badges Grid */
+        .badges-container {
+            background: linear-gradient(135deg, #fff 0%, #fff7e0 100%);
+            border-radius: 28px;
+            padding: 42px;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.2);
+            border: 5px solid white;
+        }
+
+        .badges-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+            gap: 25px;
+            margin-top: 28px;
+        }
+
+        .badge-card {
+            background: linear-gradient(135deg, #ffd93d, #ffbd39);
+            padding: 28px;
+            border-radius: 22px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.4s;
+            border: 4px solid white;
+            box-shadow: 0 10px 30px rgba(255, 189, 57, 0.3);
+            position: relative;
+        }
+
+        .badge-card::after {
+            content: '✨';
+            position: absolute;
+            top: -12px;
+            right: -12px;
+            font-size: 25px;
+            opacity: 0;
+            transition: all 0.3s;
+        }
+
+        .badge-card:hover::after {
+            opacity: 1;
+            transform: scale(1.3) rotate(15deg);
+        }
+
+        .badge-card:hover {
+            transform: translateY(-15px) rotate(8deg) scale(1.05);
+            box-shadow: 0 20px 50px rgba(255, 189, 57, 0.5);
+        }
+
+        .badge-emoji {
+            font-size: 55px;
+            display: block;
+            margin-bottom: 12px;
+            animation: float 4s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .badge-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            body {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                flex-direction: row;
+                height: auto;
+                padding: 18px;
+                justify-content: space-around;
+                background: linear-gradient(90deg, #ff6b9d 0%, #c06fbb 50%, #6b8cff 100%);
+            }
+
+            .logo {
+                font-size: 38px;
+                margin: 0;
+            }
+
+            .sidebar-btn {
+                width: 55px;
+                height: 55px;
+                font-size: 26px;
+            }
+
+            .main-area {
+                padding: 22px;
+            }
+
+            .welcome-header {
+                flex-direction: column;
+                gap: 28px;
+                padding: 35px;
+            }
+
+            .welcome-text h1 {
+                font-size: 36px;
+            }
+
+            .stats-container {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .quest-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .badges-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .section-title {
+                font-size: 28px;
+            }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 12px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #ff6b9d, #6b8cff);
+            border-radius: 10px;
+        }
+        .sidebar {
+            width: 80px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 20px 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 5px 0 25px rgba(0,0,0,0.1);
+            z-index: 1000;
+        }
+
+        .logo {
+            font-size: 2.5rem;
+            margin-bottom: 40px;
+            animation: bounce 2s infinite;
+        }
+.nav-icon {
+            font-size: 1.8rem;
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-icon:hover {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            transform: scale(1.1);
+        }
+
+        .nav-icon.active {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.3);
+        }
+
+        .nav-icon::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            left: 100%;
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--dark);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s ease;
+            margin-left: 10px;
+        }
+
+        .nav-icon:hover::after {
+            opacity: 1;
+            margin-left: 15px;
+        }
+
+    </style>
+</head>
+<body>
+    <!-- Floating Particles -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Sidebar Navigation -->
+    <div class="sidebar">
+      <a href="home.html" style="text-decoration:none;" class="nav-icon active" data-tooltip="Dashboard">🏠</a>
+<a href="quest.html" style="text-decoration:none;" class="nav-icon" data-tooltip="My Quests">🎯</a>
+<a href="learn.html" style="text-decoration:none;" class="nav-icon" data-tooltip="Learning">📚</a>
+<a href="game.html" style="text-decoration:none;"class="nav-icon" data-tooltip="Games">🎮</a>
+<a href="profile.html" style="text-decoration:none;" class="nav-icon" data-tooltip="Profile">👤</a>
+
+        </div>
+
+
+    <!-- Main Content Area -->
+    <div class="main-area">
+        <div class="container">
+            <!-- Welcome Header -->
+            <div class="welcome-header">
+                <div class="welcome-text">
+                    <h1>Welcome back,Veda!👋</h1>
+                    <p>Let's make today AMAZING!</p>
+                </div>
+                <div class="stats-container">
+                    <div class="stat-item">
+                        <span class="value">6</span>
+                        <span class="name">Level</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="value">450</span>
+                        <span class="name">XP Points</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="value">12</span>
+                        <span class="name">Badges</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Quests Section -->
+            <h2 class="section-title">🎯 Your Epic Quests</h2>
+            <div class="quest-grid">
+                <div class="quest-card">
+                    <span class="urgent-badge">🔥 Due Today!</span>
+                    <span class="quest-icon">🔬</span>
+                    <div class="quest-name">Solar System Explorer</div>
+                    <div class="quest-description">Blast off on an incredible journey through space and discover amazing facts about our solar system!</div>
+                    <div class="quest-info">
+                        <span>⏱️ 15 min</span>
+                        <span>⭐ 75 XP</span>
+                        <span>🎮 Game</span>
+                    </div>
+                    <button class="action-button" onclick="launchQuest('Solar System Explorer')">Start Now!</button>
+                </div>
+
+                <div class="quest-card">
+                    <span class="quest-icon">📐</span>
+                    <div class="quest-name">Geometry Challenge</div>
+                    <div class="quest-description">Solve mind-bending geometry puzzles and become the ultimate shapes master!</div>
+                    <div class="quest-info">
+                        <span>⏱️ 20 min</span>
+                        <span>⭐ 100 XP</span>
+                        <span>🎯 Challenge</span>
+                    </div>
+                    <button class="action-button" onclick="launchQuest('Geometry Challenge')">Let's Go!</button>
+                </div>
+
+                <div class="quest-card">
+                    <span class="quest-icon">📚</span>
+                    <div class="quest-name">Reading Adventure</div>
+                    <div class="quest-description">Dive into a thrilling mystery story and solve exciting comprehension challenges!</div>
+                    <div class="quest-info">
+                        <span>⏱️ 25 min</span>
+                        <span>⭐ 60 XP</span>
+                        <span>📖 Reading</span>
+                    </div>
+                    <button class="action-button" onclick="launchQuest('Reading Adventure')">Read Now!</button>
+                </div>
+            </div>
+
+            <!-- Progress Section -->
+            <div class="progress-container">
+                <h3 class="progress-title">📊 Your Amazing Progress</h3>
+                <div class="progress-row">
+                    <div class="progress-label">
+                        <span class="subject-label">🔬 Science</span>
+                        <span class="percentage">85%</span>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" data-progress="85"></div>
+                    </div>
+                </div>
+                <div class="progress-row">
+                    <div class="progress-label">
+                        <span class="subject-label">📐 Math</span>
+                        <span class="percentage">72%</span>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" data-progress="72"></div>
+                    </div>
+                </div>
+                <div class="progress-row">
+                    <div class="progress-label">
+                        <span class="subject-label">📚 Reading</span>
+                        <span class="percentage">90%</span>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" data-progress="90"></div>
+                    </div>
+                </div>
+                <div class="progress-row">
+                    <div class="progress-label">
+                        <span class="subject-label">🎨 Arts</span>
+                        <span class="percentage">68%</span>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" data-progress="68"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Badges Section -->
+            <div class="badges-container">
+                <h3 class="progress-title">🏆 Your Trophy Collection</h3>
+                <div class="badges-grid">
+                    <div class="badge-card" onclick="showBadgeInfo('Star Reader')">
+                        <span class="badge-emoji">🌟</span>
+                        <div class="badge-title">Star Reader</div>
+                    </div>
+                    <div class="badge-card" onclick="showBadgeInfo('7-Day Streak')">
+                        <span class="badge-emoji">🔥</span>
+                        <div class="badge-title">7-Day Streak</div>
+                    </div>
+                    <div class="badge-card" onclick="showBadgeInfo('Math Rocket')">
+                        <span class="badge-emoji">🚀</span>
+                        <div class="badge-title">Math Rocket</div>
+                    </div>
+                    <div class="badge-card" onclick="showBadgeInfo('Quest Master')">
+                        <span class="badge-emoji">🎯</span>
+                        <div class="badge-title">Quest Master</div>
+                    </div>
+                    <div class="badge-card" onclick="showBadgeInfo('Science Pro')">
+                        <span class="badge-emoji">🔬</span>
+                        <div class="badge-title">Science Pro</div>
+                    </div>
+                    <div class="badge-card" onclick="showBadgeInfo('Creative Mind')">
+                        <span class="badge-emoji">🎨</span>
+                        <div class="badge-title">Creative Mind</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Create floating particles
+        const particlesContainer = document.getElementById('particles');
+        const particleEmojis = ['⭐', '✨', '🌟', '💫', '⚡', '🎈', '🎨', '🎯', '🚀'];
+        
+        for (let i = 0; i < 25; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.textContent = particleEmojis[Math.floor(Math.random() * particleEmojis.length)];
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.top = Math.random() * 100 + '%';
+            particle.style.animationDelay = Math.random() * 5 + 's';
+            particle.style.animationDuration = (10 + Math.random() * 10) + 's';
+            particlesContainer.appendChild(particle);
+        }
+
+        // Navigation handler
+        function changePage(element, page) {
+            document.querySelectorAll('.sidebar-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            element.classList.add('active');
+            alert('🚀 Navigating to: ' + page.toUpperCase() + ' section!\n\nGet ready for adventure!');
+        }
+
+        // Quest launcher
+        function launchQuest(questName) {
+            alert('🎮 LAUNCHING: ' + questName + '\n\n✨ Get ready for an AWESOME learning adventure!\n💪 You got this!');
+        }
+
+        // Badge info display
+        function showBadgeInfo(badgeName) {
+            alert('🏆 ' + badgeName.toUpperCase() + ' 🏆\n\n🎉 CONGRATULATIONS!\n\nYou earned this badge by being AMAZING!\n\nKeep up the fantastic work!');
+        }
+
+        // Animate progress bars on load
+        window.addEventListener('load', function() {
+            setTimeout(() => {
+                document.querySelectorAll('.progress-bar-fill').forEach(bar => {
+                    const progress = bar.getAttribute('data-progress');
+                    bar.style.width = progress + '%';
+                });
+            }, 400);
+        });
+    </script>
+</body>
+</html>

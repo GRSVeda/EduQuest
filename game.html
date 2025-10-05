@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduQuest - Educational Games</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Comic Neue', 'Segoe UI', cursive;
+        }
+
+        :root {
+            --primary: #FF6B6B;
+            --secondary: #4ECDC4;
+            --accent: #FFD166;
+            --purple: #9D4EDD;
+            --blue: #4361EE;
+            --green: #06D6A0;
+            --dark: #2D3047;
+            --light: #FFF9F2;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: var(--dark);
+            display: flex;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 80px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 20px 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 5px 0 25px rgba(0,0,0,0.1);
+            z-index: 1000;
+        }
+
+        .logo {
+            font-size: 2.5rem;
+            margin-bottom: 40px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .nav-icon {
+            font-size: 1.8rem;
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-icon:hover {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            transform: scale(1.1);
+        }
+
+        .nav-icon.active {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.3);
+        }
+
+        .nav-icon::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            left: 100%;
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--dark);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s ease;
+            margin-left: 10px;
+        }
+
+        .nav-icon:hover::after {
+            opacity: 1;
+            margin-left: 15px;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .games-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .header-content h1 {
+            font-size: 2.5rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--primary), var(--accent), var(--purple));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .header-content p {
+            font-size: 1.2rem;
+            color: white;
+            opacity: 0.9;
+        }
+
+        .games-stats {
+            display: flex;
+            gap: 20px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 20px;
+            text-align: center;
+            min-width: 120px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 900;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--dark);
+            opacity: 0.8;
+        }
+
+        /* Games Categories */
+        .categories-section {
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            font-size: 2rem;
+            font-weight: 900;
+            margin-bottom: 25px;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .categories-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .category-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border: 4px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .category-card:hover {
+            transform: translateY(-15px) scale(1.05);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+        }
+
+        .category-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 8px;
+        }
+
+        .category-icon {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+        }
+
+        .category-title {
+            font-size: 1.3rem;
+            font-weight: 900;
+            margin-bottom: 10px;
+        }
+
+        .category-desc {
+            font-size: 0.9rem;
+            color: var(--dark);
+            opacity: 0.8;
+            line-height: 1.5;
+        }
+
+        /* Category Colors */
+        .math-card { border-color: #FF6B6B; }
+        .math-card::before { background: linear-gradient(135deg, #FF6B6B, #FF8E53); }
+        .math-card:hover { border-color: #FF6B6B; }
+
+        .puzzle-card { border-color: #4ECDC4; }
+        .puzzle-card::before { background: linear-gradient(135deg, #4ECDC4, #44A08D); }
+        .puzzle-card:hover { border-color: #4ECDC4; }
+
+        .word-card { border-color: #FF9E6D; }
+        .word-card::before { background: linear-gradient(135deg, #FF9E6D, #FF7B54); }
+        .word-card:hover { border-color: #FF9E6D; }
+
+        .memory-card { border-color: #9D4EDD; }
+        .memory-card::before { background: linear-gradient(135deg, #9D4EDD, #7B2CBF); }
+        .memory-card:hover { border-color: #9D4EDD; }
+
+        /* Featured Games */
+        .featured-games {
+            margin-bottom: 40px;
+        }
+
+        .games-scroll {
+            display: flex;
+            gap: 25px;
+            overflow-x: auto;
+            padding: 20px 10px;
+            margin: 0 -10px;
+        }
+
+        .game-card {
+            min-width: 300px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            border: 3px solid transparent;
+        }
+
+        .game-card:hover {
+            transform: translateY(-10px) scale(1.03);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+            border-color: var(--accent);
+        }
+
+        .game-badge {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 0.7rem;
+            font-weight: 900;
+            color: white;
+        }
+
+        .badge-popular { background: var(--primary); }
+        .badge-new { background: var(--green); }
+        .badge-challenge { background: var(--purple); }
+
+        .game-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .game-title {
+            font-size: 1.3rem;
+            font-weight: 900;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .game-desc {
+            font-size: 0.9rem;
+            color: var(--dark);
+            opacity: 0.8;
+            margin-bottom: 20px;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        .game-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .game-difficulty {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--dark);
+            opacity: 0.8;
+        }
+
+        .difficulty-stars {
+            color: var(--accent);
+        }
+
+        .play-btn {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .play-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.3);
+        }
+
+        /* Daily Challenges */
+        .daily-challenges {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 25px;
+            padding: 30px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+            margin-bottom: 40px;
+        }
+
+        .challenge-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        .challenge-card {
+            background: linear-gradient(135deg, var(--blue), var(--purple));
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(67, 97, 238, 0.3);
+        }
+
+        .challenge-card:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 15px 35px rgba(67, 97, 238, 0.4);
+        }
+
+        .challenge-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+
+        .challenge-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .challenge-reward {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        /* Game of the Week */
+        .game-week {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            border-radius: 25px;
+            padding: 40px;
+            box-shadow: 0 15px 40px rgba(255, 107, 107, 0.3);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .week-badge {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: var(--green);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: 900;
+            font-size: 0.8rem;
+        }
+
+        .week-content h2 {
+            font-size: 2rem;
+            font-weight: 900;
+            margin-bottom: 15px;
+        }
+
+        .week-content p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-bottom: 25px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .week-features {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .week-feature {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+        }
+
+        .play-large-btn {
+            background: white;
+            color: var(--primary);
+            border: none;
+            padding: 15px 30px;
+            border-radius: 20px;
+            font-size: 1.1rem;
+            font-weight: 900;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(255,255,255,0.3);
+        }
+
+        .play-large-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 25px rgba(255,255,255,0.4);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .games-header {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+            
+            .games-stats {
+                justify-content: center;
+            }
+            
+            .categories-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .week-features {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <a href="home.html" style="text-decoration:none;" class="nav-icon" data-tooltip="Dashboard">🏠</a>
+<a href="quest.html" style="text-decoration:none;" class="nav-icon" data-tooltip="My Quests">🎯</a>
+<a href="learn.html" style="text-decoration:none;" class="nav-icon" data-tooltip="Learning">📚</a>
+<a href="game.html" style="text-decoration:none;"class="nav-icon active" data-tooltip="Games">🎮</a>
+<a href="profile.html" style="text-decoration:none;" class="nav-icon" data-tooltip="Profile">👤</a>
+
+        </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="container">
+            <!-- Header -->
+            <div class="games-header">
+                <div class="header-content">
+                    <h1>Educational Games 🎮</h1>
+                    <p>Learn while having fun with these amazing games!</p>
+                </div>
+                <div class="games-stats">
+                    <div class="stat-card">
+                        <div class="stat-value">15</div>
+                        <div class="stat-label">Games Played</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">3</div>
+                        <div class="stat-label">High Scores</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">7</div>
+                        <div class="stat-label">Game Badges</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Game Categories -->
+            <div class="categories-section">
+                <h2 class="section-title">🎯 Game Categories</h2>
+                <div class="categories-grid">
+                    <div class="category-card math-card" onclick="openCategory('math')">
+                        <div class="category-icon">➗</div>
+                        <h3 class="category-title">Math Games</h3>
+                        <p class="category-desc">Solve puzzles, practice calculations, and master numbers!</p>
+                    </div>
+
+                    <div class="category-card puzzle-card" onclick="openCategory('puzzle')">
+                        <div class="category-icon">🧩</div>
+                        <h3 class="category-title">Brain Puzzles</h3>
+                        <p class="category-desc">Challenge your logic and problem-solving skills!</p>
+                    </div>
+
+                    <div class="category-card word-card" onclick="openCategory('word')">
+                        <div class="category-icon">📝</div>
+                        <h3 class="category-title">Word Games</h3>
+                        <p class="category-desc">Build vocabulary and spelling with fun word challenges!</p>
+                    </div>
+
+                    <div class="category-card memory-card" onclick="openCategory('memory')">
+                        <div class="category-icon">🧠</div>
+                        <h3 class="category-title">Memory Games</h3>
+                        <p class="category-desc">Train your memory with matching and pattern games!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Featured Games -->
+            <div class="featured-games">
+                <h2 class="section-title">⭐ Featured Games</h2>
+                <div class="games-scroll">
+                    <!-- Game 1 -->
+                    <div class="game-card" onclick="playGame('math-race')">
+                        <div class="game-badge badge-popular">POPULAR</div>
+                        <div class="game-icon">🏎️</div>
+                        <h3 class="game-title">Math Race</h3>
+                        <p class="game-desc">Race against time solving math problems. Fastest answers win!</p>
+                        <div class="game-meta">
+                            <div class="game-difficulty">
+                                <span class="difficulty-stars">★★★☆☆</span>
+                                <span>Medium</span>
+                            </div>
+                            <button class="play-btn">Play Now</button>
+                        </div>
+                    </div>
+
+                    <!-- Game 2 -->
+                    <div class="game-card" onclick="playGame('word-search')">
+                        <div class="game-badge badge-new">NEW</div>
+                        <div class="game-icon">🔍</div>
+                        <h3 class="game-title">Word Search</h3>
+                        <p class="game-desc">Find hidden words in the grid. Expand your vocabulary!</p>
+                        <div class="game-meta">
+                            <div class="game-difficulty">
+                                <span class="difficulty-stars">★☆☆☆☆</span>
+                                <span>Easy</span>
+                            </div>
+                            <button class="play-btn">Play Now</button>
+                        </div>
+                    </div>
+
+                    <!-- Game 3 -->
+                    <div class="game-card" onclick="playGame('memory-match')">
+                        <div class="game-badge badge-challenge">CHALLENGE</div>
+                        <div class="game-icon">🎴</div>
+                        <h3 class="game-title">Memory Match</h3>
+                        <p class="game-desc">Match pairs of cards with math problems and answers!</p>
+                        <div class="game-meta">
+                            <div class="game-difficulty">
+                                <span class="difficulty-stars">★★☆☆☆</span>
+                                <span>Easy</span>
+                            </div>
+                            <button class="play-btn">Play Now</button>
+                        </div>
+                    </div>
+
+                    <!-- Game 4 -->
+                    <div class="game-card" onclick="playGame('science-quiz')">
+                        <div class="game-badge badge-popular">POPULAR</div>
+                        <div class="game-icon">🔬</div>
+                        <h3 class="game-title">Science Quiz</h3>
+                        <p class="game-desc">Test your science knowledge with fun multiple-choice questions!</p>
+                        <div class="game-meta">
+                            <div class="game-difficulty">
+                                <span class="difficulty-stars">★★★★☆</span>
+                                <span>Hard</span>
+                            </div>
+                            <button class="play-btn">Play Now</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Daily Challenges -->
+            <div class="daily-challenges">
+                <h2 class="section-title">🏆 Daily Challenges</h2>
+                <p style="color: var(--dark); margin-bottom: 20px; opacity: 0.8;">Complete daily challenges to earn extra XP and badges!</p>
+                <div class="challenge-grid">
+                    <div class="challenge-card" onclick="startChallenge('math')">
+                        <div class="challenge-icon">⏱️</div>
+                        <h3 class="challenge-title">Speed Math</h3>
+                        <div class="challenge-reward">+50 XP</div>
+                    </div>
+                    <div class="challenge-card" onclick="startChallenge('vocabulary')">
+                        <div class="challenge-icon">📚</div>
+                        <h3 class="challenge-title">Word Master</h3>
+                        <div class="challenge-reward">+75 XP</div>
+                    </div>
+                    <div class="challenge-card" onclick="startChallenge('memory')">
+                        <div class="challenge-icon">🧠</div>
+                        <h3 class="challenge-title">Memory Test</h3>
+                        <div class="challenge-reward">+60 XP</div>
+                    </div>
+                    <div class="challenge-card" onclick="startChallenge('puzzle')">
+                        <div class="challenge-icon">🎯</div>
+                        <h3 class="challenge-title">Logic Puzzle</h3>
+                        <div class="challenge-reward">+100 XP</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Game of the Week -->
+            <div class="game-week">
+                <div class="week-badge">GAME OF THE WEEK</div>
+                <div class="week-content">
+                    <h2>Fraction Frenzy! 🥧</h2>
+                    <p>Master fractions with this exciting pizza-themed game! Slice pizzas, share toppings, and become a fraction expert while having delicious fun!</p>
+                    <div class="week-features">
+                        <div class="week-feature">🍕 Pizza-themed Learning</div>
+                        <div class="week-feature">⭐ Earn Special Badges</div>
+                        <div class="week-feature">🏆 Compete with Friends</div>
+                    </div>
+                    <a href="fraction.html" style="text-decoration: none;"><button class="play-large-btn" onclick="playGame('fraction.html')">Play Fraction Frenzy!</button></a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Navigation function
+        function navigate(page) {
+            // Remove active class from all icons
+            document.querySelectorAll('.nav-icon').forEach(icon => {
+                icon.classList.remove('active');
+            });
+            
+            // Add active class to clicked icon
+            event.target.classList.add('active');
+            
+            // Show alert for demo
+            const pageNames = {
+                'dashboard': 'Student Dashboard',
+                'quests': 'My Quests',
+                'learning': 'Learning Hub',
+                'games': 'Educational Games',
+                'profile': 'My Profile'
+            };
+            
+            if (page !== 'games') {
+                alert(`Loading ${pageNames[page]} page... 🎮`);
+            }
+        }
+
+        // Game category function
+        function openCategory(category) {
+            const categories = {
+                'math': 'Math Games - Time for number fun!',
+                'puzzle': 'Brain Puzzles - Challenge your mind!',
+                'word': 'Word Games - Expand your vocabulary!',
+                'memory': 'Memory Games - Train your brain!'
+            };
+            alert(`Opening ${categories[category]} 🎯`);
+        }
+
+        // Play game function
+        function playGame(game) {
+            const games = {
+                'math-race': 'Math Race - Ready, set, calculate!',
+                'word-search': 'Word Search - Find those hidden words!',
+                'memory-match': 'Memory Match - Test your memory skills!',
+                'science-quiz': 'Science Quiz - How much do you know?',
+                'fraction-frenzy': 'Fraction Frenzy - Pizza fraction fun!'
+            };
+            alert(`Starting game: ${games[game]} 🎮\n\nGame loading... Get ready to play!`);
+        }
+
+        // Start challenge function
+        function startChallenge(challenge) {
+            const challenges = {
+                'math': 'Speed Math Challenge - Quick calculations!',
+                'vocabulary': 'Word Master Challenge - Vocabulary test!',
+                'memory': 'Memory Test Challenge - Remember patterns!',
+                'puzzle': 'Logic Puzzle Challenge - Solve the mystery!'
+            };
+            alert(`Starting daily challenge: ${challenges[challenge]} ⏱️\n\nComplete it to earn bonus XP!`);
+        }
+
+        // Add hover effects
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.category-card, .game-card, .challenge-card');
+            
+            cards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-10px)';
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+            });
+
+            // Add click effects to buttons
+            const buttons = document.querySelectorAll('.play-btn, .play-large-btn');
+            buttons.forEach(button => {
+                button.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    this.style.transform = 'scale(0.95)';
+                    setTimeout(() => {
+                        this.style.transform = 'scale(1)';
+                    }, 150);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduQuest - Sign In</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --student-primary: #FF6B6B;
+            --student-secondary: #FF8E53;
+            --parent-primary: #4ECDC4;
+            --parent-secondary: #44A08D;
+            --accent: #FFD166;
+            --success: #06D6A0;
+            --light: #f8f9fa;
+            --dark: #2D3047;
+            --gray: #6c757d;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 450px;
+            background: white;
+            border-radius: 25px;
+            overflow: hidden;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.2);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--student-primary), var(--student-secondary));
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.5s ease;
+        }
+
+        .header.parent-active {
+            background: linear-gradient(135deg, var(--parent-primary), var(--parent-secondary));
+        }
+
+        .floating-shapes {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .shape {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .shape-1 { width: 80px; height: 80px; top: -20px; left: -20px; animation-delay: 0s; }
+        .shape-2 { width: 60px; height: 60px; bottom: 30px; right: 50px; animation-delay: 2s; }
+        .shape-3 { width: 40px; height: 40px; top: 40px; right: 100px; animation-delay: 4s; }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .logo-icon {
+            width: 60px;
+            height: 60px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .logo i {
+            font-size: 2rem;
+        }
+
+        .logo h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .header p {
+            opacity: 0.9;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .signin-content {
+            padding: 40px 30px;
+            background: white;
+        }
+
+        .user-type-selector {
+            display: flex;
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 8px;
+            margin-bottom: 30px;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+
+        .user-type {
+            flex: 1;
+            text-align: center;
+            padding: 15px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            font-weight: 700;
+            color: var(--dark);
+            position: relative;
+            z-index: 1;
+        }
+
+        .slider {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            width: calc(50% - 8px);
+            height: calc(100% - 16px);
+            background: linear-gradient(135deg, var(--student-primary), var(--student-secondary));
+            border-radius: 10px;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+        }
+
+        .slider.parent-active {
+            left: calc(50% + 0px);
+            background: linear-gradient(135deg, var(--parent-primary), var(--parent-secondary));
+            box-shadow: 0 4px 15px rgba(78, 205, 196, 0.3);
+        }
+
+        .user-type.active {
+            color: white;
+        }
+
+        .signin-form {
+            display: none;
+        }
+
+        .signin-form.active {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 0.95rem;
+        }
+
+        .input-with-icon {
+            position: relative;
+        }
+
+        .input-with-icon i {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray);
+            transition: all 0.3s ease;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 18px 20px 18px 55px;
+            border: 2px solid #e9ecef;
+            border-radius: 15px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        .form-control:focus {
+            border-color: var(--student-primary);
+            background: white;
+            box-shadow: 0 5px 20px rgba(255, 107, 107, 0.1);
+            outline: none;
+        }
+
+        .parent-form .form-control:focus {
+            border-color: var(--parent-primary);
+            box-shadow: 0 5px 20px rgba(78, 205, 196, 0.1);
+        }
+
+        .form-control:focus + .input-with-icon i {
+            color: var(--student-primary);
+        }
+
+        .parent-form .form-control:focus + .input-with-icon i {
+            color: var(--parent-primary);
+        }
+
+        .options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .remember-me {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .remember-me input {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--student-primary);
+        }
+
+        .parent-form .remember-me input {
+            accent-color: var(--parent-primary);
+        }
+
+        .forgot-password {
+            color: var(--student-primary);
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .parent-form .forgot-password {
+            color: var(--parent-primary);
+        }
+
+        .forgot-password:hover {
+            text-decoration: underline;
+            transform: translateX(2px);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 18px;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-student {
+            background: linear-gradient(135deg, var(--student-primary), var(--student-secondary));
+            color: white;
+            box-shadow: 0 8px 25px rgba(255, 107, 107, 0.3);
+        }
+
+        .btn-parent {
+            background: linear-gradient(135deg, var(--parent-primary), var(--parent-secondary));
+            color: white;
+            box-shadow: 0 8px 25px rgba(78, 205, 196, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn:active {
+            transform: translateY(-1px);
+        }
+
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: 0.5s;
+        }
+
+        .btn:hover::after {
+            left: 100%;
+        }
+
+        .divider {
+            text-align: center;
+            margin: 30px 0;
+            position: relative;
+            color: var(--gray);
+        }
+
+        .divider::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: #e9ecef;
+            z-index: 1;
+        }
+
+        .divider span {
+            background: white;
+            padding: 0 15px;
+            position: relative;
+            z-index: 2;
+            font-size: 0.9rem;
+        }
+
+        .social-login {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .social-btn {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .social-btn:hover {
+            border-color: var(--student-primary);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.1);
+        }
+
+        .parent-form .social-btn:hover {
+            border-color: var(--parent-primary);
+            box-shadow: 0 5px 15px rgba(78, 205, 196, 0.1);
+        }
+
+        .social-btn.google i { color: #DB4437; }
+        .social-btn.apple i { color: #000000; }
+
+        .signup-link {
+            text-align: center;
+            margin-top: 30px;
+            color: var(--gray);
+            font-size: 1rem;
+        }
+
+        .signup-link a {
+            color: var(--student-primary);
+            text-decoration: none;
+            font-weight: 700;
+            transition: all 0.3s ease;
+        }
+
+        .parent-form .signup-link a {
+            color: var(--parent-primary);
+        }
+
+        .signup-link a:hover {
+            text-decoration: underline;
+        }
+
+        .demo-accounts {
+            background: linear-gradient(135deg, #FFD166, #FF9E6D);
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 25px;
+            text-align: center;
+        }
+
+        .demo-accounts h3 {
+            color: var(--dark);
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+
+        .demo-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .demo-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.9);
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .demo-btn:hover {
+            background: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header" id="header">
+            <div class="floating-shapes">
+                <div class="shape shape-1"></div>
+                <div class="shape shape-2"></div>
+                <div class="shape shape-3"></div>
+            </div>
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-graduation-cap"></i>
+                </div>
+                <h1>EduQuest</h1>
+            </div>
+            <p>Welcome back to your learning adventure!</p>
+            <p>Sign in to continue your journey</p>
+        </div>
+        
+        <div class="signin-content">
+            <div class="user-type-selector">
+                <div class="slider" id="slider"></div>
+                <div class="user-type active" data-type="student">🎒 Student</div>
+                <div class="user-type" data-type="parent">👨‍👩‍👧‍👦 Parent</div>
+            </div>
+            
+            <!-- Student Sign In Form -->
+            <form class="signin-form active" id="student-form">
+                <div class="form-group">
+                    <label for="student-email">Student Email</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-envelope"></i>
+                        <input type="email" id="student-email" class="form-control" placeholder="Enter your email" value="student@eduquest.com" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="student-password">Password</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" id="student-password" class="form-control" placeholder="Enter your password" value="password123" required>
+                    </div>
+                </div>
+                
+                <div class="options">
+                    <div class="remember-me">
+                        <input type="checkbox" id="student-remember" checked>
+                        <label for="student-remember">Remember me</label>
+                    </div>
+                    <a href="#" class="forgot-password">Forgot Password?</a>
+                </div>
+                
+                <button type="submit" class="btn btn-student">
+                    <i class="fas fa-sign-in-alt"></i> Sign In to Adventure!
+                </button>
+                
+                <div class="divider">
+                    <span>Or continue with</span>
+                </div>
+                
+                <div class="social-login">
+                    <div class="social-btn google">
+                        <i class="fab fa-google"></i> Google
+                    </div>
+                    <div class="social-btn apple">
+                        <i class="fab fa-apple"></i> Apple
+                    </div>
+                </div>
+                
+                <div class="demo-accounts">
+                    <h3>🎮 Quick Demo Access</h3>
+                    <p style="font-size: 0.9rem; color: var(--dark); margin-bottom: 10px;">Try our demo accounts</p>
+                    <div class="demo-buttons">
+                        <button type="button" class="demo-btn" data-email="demo.student@eduquest.com" data-password="demo123">Student Demo</button>
+                        <button type="button" class="demo-btn" data-email="demo.parent@eduquest.com" data-password="demo123">Parent Demo</button>
+                    </div>
+                </div>
+            </form>
+            
+            <!-- Parent Sign In Form -->
+            <form class="signin-form parent-form" id="parent-form">
+                <div class="form-group">
+                    <label for="parent-email">Email Address</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-envelope"></i>
+                        <input type="email" id="parent-email" class="form-control" placeholder="Enter your email" value="parent@eduquest.com" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="parent-password">Password</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" id="parent-password" class="form-control" placeholder="Enter your password" value="password123" required>
+                    </div>
+                </div>
+                
+                <div class="options">
+                    <div class="remember-me">
+                        <input type="checkbox" id="parent-remember" checked>
+                        <label for="parent-remember">Remember me</label>
+                    </div>
+                    <a href="#" class="forgot-password">Forgot Password?</a>
+                </div>
+                
+                <button type="submit" class="btn btn-parent">
+                    <i class="fas fa-sign-in-alt"></i> Sign In to Dashboard
+                </button>
+                
+                <div class="divider">
+                    <span>Or continue with</span>
+                </div>
+                
+                <div class="social-login">
+                    <div class="social-btn google">
+                        <i class="fab fa-google"></i> Google
+                    </div>
+                    <div class="social-btn apple">
+                        <i class="fab fa-apple"></i> Apple
+                    </div>
+                </div>
+                
+                <div class="demo-accounts">
+                    <h3>👀 Quick Demo Access</h3>
+                    <p style="font-size: 0.9rem; color: var(--dark); margin-bottom: 10px;">Try our demo accounts</p>
+                    <div class="demo-buttons">
+                        <button type="button" class="demo-btn" data-email="demo.student@eduquest.com" data-password="demo123">Student Demo</button>
+                        <button type="button" class="demo-btn" data-email="demo.parent@eduquest.com" data-password="demo123">Parent Demo</button>
+                    </div>
+                </div>
+            </form>
+            
+            <div class="signup-link">
+                Don't have an account? <a href="signup.html">Create one here</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const userTypes = document.querySelectorAll('.user-type');
+            const studentForm = document.getElementById('student-form');
+            const parentForm = document.getElementById('parent-form');
+            const header = document.getElementById('header');
+            const slider = document.getElementById('slider');
+            
+            // User type selection
+            userTypes.forEach(type => {
+                type.addEventListener('click', function() {
+                    const userType = this.getAttribute('data-type');
+                    
+                    // Update active tab
+                    userTypes.forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Update slider and header
+                    if (userType === 'student') {
+                        slider.classList.remove('parent-active');
+                        header.classList.remove('parent-active');
+                        parentForm.classList.remove('active');
+                        setTimeout(() => {
+                            studentForm.classList.add('active');
+                        }, 200);
+                    } else {
+                        slider.classList.add('parent-active');
+                        header.classList.add('parent-active');
+                        studentForm.classList.remove('active');
+                        setTimeout(() => {
+                            parentForm.classList.add('active');
+                        }, 200);
+                    }
+                });
+            });
+            
+            // Form submission
+            const forms = document.querySelectorAll('.signin-form');
+            forms.forEach(form => {
+                form.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    
+                    // Get form data
+                    const email = this.querySelector('input[type="email"]').value;
+                    const password = this.querySelector('input[type="password"]').value;
+                    
+                    // Simple validation
+                    if (email && password) {
+                        const userType = this.id === 'student-form' ? 'Student' : 'Parent';
+                        alert(`🎉 Welcome back! ${userType} login successful!\n\nRedirecting to your dashboard...`);
+                        
+                        // In real app, redirect to dashboard
+                        window.location.href = 'home.html';
+                    }
+                });
+            });
+            
+            // Demo account buttons
+            const demoButtons = document.querySelectorAll('.demo-btn');
+            demoButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const email = this.getAttribute('data-email');
+                    const password = this.getAttribute('data-password');
+                    const userType = email.includes('student') ? 'Student' : 'Parent';
+                    
+                    // Auto-fill the form
+                    const activeForm = document.querySelector('.signin-form.active');
+                    activeForm.querySelector('input[type="email"]').value = email;
+                    activeForm.querySelector('input[type="password"]').value = password;
+                    
+                    // Show confirmation
+                    alert(`✅ ${userType} demo credentials filled!\n\nClick "Sign In" to continue.`);
+                });
+            });
+            
+            // Social login buttons
+            const socialButtons = document.querySelectorAll('.social-btn');
+            socialButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const platform = this.textContent.trim();
+                    alert(`🔐 In a real app, this would redirect to ${platform} authentication`);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduQuest - My Profile</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Comic Neue', 'Segoe UI', cursive;
+        }
+
+        :root {
+            --primary: #FF6B6B;
+            --secondary: #4ECDC4;
+            --accent: #FFD166;
+            --purple: #9D4EDD;
+            --blue: #4361EE;
+            --green: #06D6A0;
+            --dark: #2D3047;
+            --light: #FFF9F2;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: var(--dark);
+            display: flex;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 80px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 20px 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 5px 0 25px rgba(0,0,0,0.1);
+            z-index: 1000;
+        }
+
+        .logo {
+            font-size: 2.5rem;
+            margin-bottom: 40px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .nav-icon {
+            font-size: 1.8rem;
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-icon:hover {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            transform: scale(1.1);
+        }
+
+        .nav-icon.active {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.3);
+        }
+
+        .nav-icon::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            left: 100%;
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--dark);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s ease;
+            margin-left: 10px;
+        }
+
+        .nav-icon:hover::after {
+            opacity: 1;
+            margin-left: 15px;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Profile Header */
+        .profile-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .header-content h1 {
+            font-size: 2.5rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--primary), var(--accent), var(--purple));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .header-content p {
+            font-size: 1.2rem;
+            color: white;
+            opacity: 0.9;
+        }
+
+        .edit-profile-btn {
+            background: rgba(255, 255, 255, 0.95);
+            color: var(--primary);
+            border: none;
+            padding: 15px 25px;
+            border-radius: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        .edit-profile-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+        }
+
+        /* Profile Layout */
+        .profile-layout {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 30px;
+        }
+
+        /* Profile Card */
+        .profile-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 25px;
+            padding: 30px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+            text-align: center;
+        }
+
+        .avatar-container {
+            position: relative;
+            margin-bottom: 25px;
+        }
+
+        .profile-avatar {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            border: 5px solid var(--accent);
+            object-fit: cover;
+            margin: 0 auto 20px;
+            box-shadow: 0 10px 30px rgba(255, 209, 102, 0.3);
+        }
+
+        .level-badge {
+            position: absolute;
+            bottom: 10px;
+            right: 40px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 1.2rem;
+            border: 3px solid white;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .student-name {
+            font-size: 1.8rem;
+            font-weight: 900;
+            margin-bottom: 5px;
+            color: var(--dark);
+        }
+
+        .student-grade {
+            color: var(--dark);
+            opacity: 0.8;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+        }
+
+        .xp-progress {
+            margin-bottom: 25px;
+        }
+
+        .xp-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .progress-bar {
+            height: 12px;
+            background: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: 10px;
+            width: 65%;
+        }
+
+        .profile-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .stat-item {
+            background: var(--light);
+            padding: 15px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--dark);
+            opacity: 0.8;
+        }
+
+        /* Profile Sections */
+        .profile-sections {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .section-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 25px;
+            padding: 30px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 900;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--dark);
+        }
+
+        /* Achievements */
+        .badges-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+            gap: 20px;
+        }
+
+        .badge-item {
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .badge-item:hover {
+            transform: scale(1.1);
+        }
+
+        .badge-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            margin: 0 auto 10px;
+            background: linear-gradient(135deg, var(--accent), #FF9E6D);
+            color: white;
+            box-shadow: 0 5px 15px rgba(255, 209, 102, 0.3);
+        }
+
+        .badge-icon.locked {
+            background: #e9ecef;
+            color: #adb5bd;
+        }
+
+        .badge-name {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        /* Recent Activity */
+        .activity-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            border-radius: 15px;
+            background: var(--light);
+            transition: all 0.3s ease;
+        }
+
+        .activity-item:hover {
+            transform: translateX(10px);
+            background: rgba(255, 214, 102, 0.2);
+        }
+
+        .activity-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .activity-content h4 {
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .activity-content p {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .activity-time {
+            font-size: 0.8rem;
+            color: var(--dark);
+            opacity: 0.6;
+            margin-left: auto;
+            flex-shrink: 0;
+        }
+
+        /* Learning Progress */
+        .subjects-progress {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .subject-progress {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .subject-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .math-icon { background: var(--primary); }
+        .science-icon { background: var(--secondary); }
+        .english-icon { background: #FF9E6D; }
+        .history-icon { background: var(--purple); }
+
+        .subject-info {
+            flex: 1;
+        }
+
+        .subject-name {
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .subject-bar {
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .subject-fill {
+            height: 100%;
+            border-radius: 10px;
+        }
+
+        .math-fill { background: var(--primary); width: 75%; }
+        .science-fill { background: var(--secondary); width: 60%; }
+        .english-fill { background: #FF9E6D; width: 85%; }
+        .history-fill { background: var(--purple); width: 45%; }
+
+        .subject-percent {
+            font-weight: 700;
+            color: var(--dark);
+            min-width: 40px;
+            text-align: right;
+        }
+
+        /* Goals */
+        .goals-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .goal-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            border-radius: 15px;
+            background: var(--light);
+        }
+
+        .goal-checkbox {
+            width: 24px;
+            height: 24px;
+            border: 2px solid var(--accent);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .goal-checkbox.checked {
+            background: var(--accent);
+            color: white;
+        }
+
+        .goal-content {
+            flex: 1;
+        }
+
+        .goal-content h4 {
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .goal-content p {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .goal-reward {
+            background: var(--green);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        /* Responsive */
+        @media (max-width: 968px) {
+            .profile-layout {
+                grid-template-columns: 1fr;
+            }
+            
+            .profile-header {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .profile-stats {
+                grid-template-columns: 1fr;
+            }
+            
+            .badges-grid {
+                grid-template-columns: repeat(auto-fit, minmax(70px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <a href="home.html" style="text-decoration:none;" class="nav-icon" data-tooltip="Dashboard">🏠</a>
+<a href="quest.html" style="text-decoration:none;" class="nav-icon" data-tooltip="My Quests">🎯</a>
+<a href="learn.html" style="text-decoration:none;" class="nav-icon" data-tooltip="Learning">📚</a>
+<a href="game.html" style="text-decoration:none;"class="nav-icon" data-tooltip="Games">🎮</a>
+<a href="profile.html" style="text-decoration:none;" class="nav-icon active" data-tooltip="Profile">👤</a>
+
+        </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="container">
+            <!-- Profile Header -->
+            <div class="profile-header">
+                <div class="header-content">
+                    <h1>My Profile 👤</h1>
+                    <p>View your progress, achievements, and learning journey!</p>
+                </div>
+                <button class="edit-profile-btn" onclick="editProfile()">
+                    <i class="fas fa-edit"></i> Edit Profile
+                </button>
+            </div>
+
+            <!-- Profile Layout -->
+            <div class="profile-layout">
+                <!-- Left Side - Profile Card -->
+                <div class="profile-card">
+                    <div class="avatar-container">
+                        <img src="girl.png" alt="Student Avatar" class="profile-avatar">
+                        <div class="level-badge">6</div>
+                    </div>
+                    
+                    <h2 class="student-name">Veda</h2>
+                    <p class="student-grade">Grade 5 Student</p>
+                    
+                    <div class="xp-progress">
+                        <div class="xp-info">
+                            <span>Level 6</span>
+                            <span>1,250/2,000 XP</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill"></div>
+                        </div>
+                    </div>
+
+                    <div class="profile-stats">
+                        <div class="stat-item">
+                            <div class="stat-value">12</div>
+                            <div class="stat-label">Quests Completed</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">8</div>
+                            <div class="stat-label">Badges Earned</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">15</div>
+                            <div class="stat-label">Games Played</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">7d</div>
+                            <div class="stat-label">Learning Streak</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Side - Profile Sections -->
+                <div class="profile-sections">
+                    <!-- Achievements Section -->
+                    <div class="section-card">
+                        <h3 class="section-title">🏆 My Achievements</h3>
+                        <div class="badges-grid">
+                            <div class="badge-item" onclick="viewBadge('math-wizard')">
+                                <div class="badge-icon">➗</div>
+                                <div class="badge-name">Math Wizard</div>
+                            </div>
+                            <div class="badge-item" onclick="viewBadge('science-star')">
+                                <div class="badge-icon">🔬</div>
+                                <div class="badge-name">Science Star</div>
+                            </div>
+                            <div class="badge-item" onclick="viewBadge('vocabulary-master')">
+                                <div class="badge-icon">📚</div>
+                                <div class="badge-name">Word Master</div>
+                            </div>
+                            <div class="badge-item" onclick="viewBadge('quick-learner')">
+                                <div class="badge-icon">⚡</div>
+                                <div class="badge-name">Quick Learner</div>
+                            </div>
+                            <div class="badge-item" onclick="viewBadge('game-champion')">
+                                <div class="badge-icon">🎮</div>
+                                <div class="badge-name">Game Champion</div>
+                            </div>
+                            <div class="badge-item">
+                                <div class="badge-icon locked">🔒</div>
+                                <div class="badge-name">Coming Soon</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity -->
+                    <div class="section-card">
+                        <h3 class="section-title">📝 Recent Activity</h3>
+                        <div class="activity-list">
+                            <div class="activity-item">
+                                <div class="activity-icon">🥇</div>
+                                <div class="activity-content">
+                                    <h4>Math Wizard Badge Earned!</h4>
+                                    <p>Completed Fraction Frenzy quest</p>
+                                </div>
+                                <div class="activity-time">2h ago</div>
+                            </div>
+                            <div class="activity-item">
+                                <div class="activity-icon">📚</div>
+                                <div class="activity-content">
+                                    <h4>Science Lesson Completed</h4>
+                                    <p>Solar System Explorer</p>
+                                </div>
+                                <div class="activity-time">1d ago</div>
+                            </div>
+                            <div class="activity-item">
+                                <div class="activity-icon">⚡</div>
+                                <div class="activity-content">
+                                    <h4>Level Up!</h4>
+                                    <p>Reached Level 6</p>
+                                </div>
+                                <div class="activity-time">2d ago</div>
+                            </div>
+                            <div class="activity-item">
+                                <div class="activity-icon">🎮</div>
+                                <div class="activity-content">
+                                    <h4>New High Score</h4>
+                                    <p>Math Race - 1,250 points</p>
+                                </div>
+                                <div class="activity-time">3d ago</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Learning Progress -->
+                    <div class="section-card">
+                        <h3 class="section-title">📊 Learning Progress</h3>
+                        <div class="subjects-progress">
+                            <div class="subject-progress">
+                                <div class="subject-icon math-icon">➗</div>
+                                <div class="subject-info">
+                                    <div class="subject-name">Mathematics</div>
+                                    <div class="subject-bar">
+                                        <div class="subject-fill math-fill"></div>
+                                    </div>
+                                </div>
+                                <div class="subject-percent">75%</div>
+                            </div>
+                            <div class="subject-progress">
+                                <div class="subject-icon science-icon">🔬</div>
+                                <div class="subject-info">
+                                    <div class="subject-name">Science</div>
+                                    <div class="subject-bar">
+                                        <div class="subject-fill science-fill"></div>
+                                    </div>
+                                </div>
+                                <div class="subject-percent">60%</div>
+                            </div>
+                            <div class="subject-progress">
+                                <div class="subject-icon english-icon">📚</div>
+                                <div class="subject-info">
+                                    <div class="subject-name">English</div>
+                                    <div class="subject-bar">
+                                        <div class="subject-fill english-fill"></div>
+                                    </div>
+                                </div>
+                                <div class="subject-percent">85%</div>
+                            </div>
+                            <div class="subject-progress">
+                                <div class="subject-icon history-icon">🏛️</div>
+                                <div class="subject-info">
+                                    <div class="subject-name">History</div>
+                                    <div class="subject-bar">
+                                        <div class="subject-fill history-fill"></div>
+                                    </div>
+                                </div>
+                                <div class="subject-percent">45%</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Learning Goals -->
+                    <div class="section-card">
+                        <h3 class="section-title">🎯 My Goals</h3>
+                        <div class="goals-list">
+                            <div class="goal-item">
+                                <div class="goal-checkbox checked">✓</div>
+                                <div class="goal-content">
+                                    <h4>Complete 10 Quests</h4>
+                                    <p>Finish 10 learning quests this month</p>
+                                </div>
+                                <div class="goal-reward">+100 XP</div>
+                            </div>
+                            <div class="goal-item">
+                                <div class="goal-checkbox"> </div>
+                                <div class="goal-content">
+                                    <h4>Earn 5 Badges</h4>
+                                    <p>Collect 5 different achievement badges</p>
+                                </div>
+                                <div class="goal-reward">+150 XP</div>
+                            </div>
+                            <div class="goal-item">
+                                <div class="goal-checkbox"> </div>
+                                <div class="goal-content">
+                                    <h4>7-Day Streak</h4>
+                                    <p>Learn for 7 days in a row</p>
+                                </div>
+                                <div class="goal-reward">+200 XP</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Navigation function
+        function navigate(page) {
+            // Remove active class from all icons
+            document.querySelectorAll('.nav-icon').forEach(icon => {
+                icon.classList.remove('active');
+            });
+            
+            // Add active class to clicked icon
+            event.target.classList.add('active');
+            
+            // Show alert for demo
+            const pageNames = {
+                'dashboard': 'Student Dashboard',
+                'quests': 'My Quests',
+                'learning': 'Learning Hub',
+                'games': 'Educational Games',
+                'profile': 'My Profile'
+            };
+            
+            if (page !== 'profile') {
+                alert(`Loading ${pageNames[page]} page... 🎮`);
+            }
+        }
+
+        // Edit profile function
+        function editProfile() {
+            alert('✏️ Opening profile editor...\n\nYou can change your avatar, update your information, and set new learning goals!');
+        }
+
+        // View badge details
+        function viewBadge(badge) {
+            const badges = {
+                'math-wizard': 'Math Wizard - Mastered fractions and multiplication!',
+                'science-star': 'Science Star - Completed all space exploration quests!',
+                'vocabulary-master': 'Word Master - Learned 500+ new words!',
+                'quick-learner': 'Quick Learner - Finished 5 quests in one day!',
+                'game-champion': 'Game Champion - Top scores in 3 different games!'
+            };
+            alert(`🏆 Achievement Unlocked!\n\n${badges[badge]}\n\nKeep up the great work!`);
+        }
+
+        // Toggle goal completion
+        document.addEventListener('DOMContentLoaded', function() {
+            const goalCheckboxes = document.querySelectorAll('.goal-checkbox');
+            
+            goalCheckboxes.forEach(checkbox => {
+                checkbox.addEventListener('click', function() {
+                    if (this.classList.contains('checked')) {
+                        this.classList.remove('checked');
+                        this.innerHTML = ' ';
+                    } else {
+                        this.classList.add('checked');
+                        this.innerHTML = '✓';
+                        alert('🎯 Goal updated! You\'re one step closer to earning bonus XP!');
+                    }
+                });
+            });
+
+            // Add hover effects to badges
+            const badgeItems = document.querySelectorAll('.badge-item');
+            badgeItems.forEach(badge => {
+                badge.addEventListener('mouseenter', function() {
+                    if (!this.querySelector('.badge-icon').classList.contains('locked')) {
+                        this.style.transform = 'scale(1.1)';
+                    }
+                });
+                
+                badge.addEventListener('mouseleave', function() {
+                    this.style.transform = 'scale(1)';
+                });
+            });
+
+            // Add click effects to activity items
+            const activityItems = document.querySelectorAll('.activity-item');
+            activityItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    const activityText = this.querySelector('h4').textContent;
+                    alert(`📊 Activity Details:\n\n${activityText}\n\nView more details about this achievement!`);
+                });
+            });
+        });
+    </script>
+</body>
+</html>
